@@ -1,153 +1,1035 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EvidenceLens</title>
-<style>
-:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18223a;--text:#edf2ff;--muted:#9ba8c7;--accent:#6ea8fe;--green:#55d187;--red:#ff6b7a;--yellow:#f4c95d}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#080d19,#111a2e);color:var(--text);font-family:Inter,system-ui,sans-serif}
-.container{max-width:1200px;margin:auto;padding:32px 20px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:24px}
-h1{font-size:38px;margin:0}.subtitle{color:var(--muted);margin-top:8px}.status{padding:8px 12px;border:1px solid #2a3858;border-radius:999px;color:var(--muted)}
-.panel{background:rgba(18,26,45,.9);border:1px solid #273653;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 15px 50px rgba(0,0,0,.2)}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}textarea,input,select{width:100%;background:#0b1325;color:var(--text);border:1px solid #30405f;border-radius:10px;padding:12px;font:inherit}
-textarea{min-height:130px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}.actions{display:flex;gap:10px;margin-top:15px}
-button{border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#07101f;font-weight:700;cursor:pointer}button.secondary{background:#263552;color:var(--text)}
-.hidden{display:none}.verdict{font-size:30px;font-weight:800;text-transform:uppercase}.confidence{color:var(--muted);margin-top:5px}
-.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.gauge{background:var(--panel2);padding:15px;border-radius:12px}.gauge b{font-size:24px;display:block;margin-top:5px}
-.claim{background:#0d1628;border:1px solid #293958;border-radius:12px;padding:15px;margin-top:12px}.pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#263552;font-size:12px;margin-left:8px}
-.evidence{padding:10px 0;border-top:1px solid #263552}.muted{color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word}
-@media(max-width:800px){.row,.gauges{grid-template-columns:1fr 1fr}.hero{display:block}}
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="hero">
-    <div>
-      <h1>EvidenceLens</h1>
-      <div class="subtitle">Multimodal Claim Verification &amp; Provenance Workbench</div>
-    </div>
-    <div class="status" id="status">Checking API…</div>
-  </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <section class="panel">
-    <label>Claim / Post</label>
-    <textarea id="claim" placeholder="Example: This photo shows flooding in Chennai happening right now in August 2026."></textarea>
-    <div class="row">
-      <div>
-        <label>Caption / Claimed Context</label>
-        <input id="caption" placeholder="What does the post claim?">
+    <title>EvidenceLens</title>
+
+    <style>
+      :root {
+        --bg: #070b16;
+        --panel: #101827;
+        --panel2: #151f32;
+        --border: #263550;
+        --text: #edf3ff;
+        --muted: #8997b5;
+
+        --blue: #6ea8fe;
+        --green: #4ade80;
+        --yellow: #facc15;
+        --red: #fb7185;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top left, #182d52 0, transparent 35%),
+          radial-gradient(circle at bottom right, #17203d 0, transparent 30%),
+          var(--bg);
+
+        color: var(--text);
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      .container {
+        max-width: 1250px;
+        margin: auto;
+        padding: 35px 22px;
+      }
+
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin-bottom: 25px;
+      }
+
+      h1 {
+        font-size: 42px;
+        margin: 0;
+        letter-spacing: -1px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin-top: 7px;
+      }
+
+      .status {
+        padding: 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        background: #0c1424;
+      }
+
+      .panel {
+        background: rgba(16, 24, 39, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 22px;
+        margin-bottom: 20px;
+
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      }
+
+      label {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        margin: 13px 0 7px;
+      }
+
+      textarea,
+      input,
+      select {
+        width: 100%;
+        background: #091120;
+        color: var(--text);
+        border: 1px solid #30415f;
+        border-radius: 12px;
+        padding: 13px;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 130px;
+        resize: vertical;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 20px;
+        background: var(--blue);
+        color: #06101f;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: #263552;
+        color: var(--text);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      /* ===============================
+   SCORE HERO
+================================ */
+
+      .scoreHero {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 25px;
+        align-items: center;
+      }
+
+      .scoreCircle {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        margin: auto;
+
+        background:
+          radial-gradient(circle, #101827 58%, transparent 60%),
+          conic-gradient(
+            var(--green) 0deg,
+            var(--green) var(--score),
+            #26344d var(--score),
+            #26344d 360deg
+          );
+
+        box-shadow: 0 0 40px rgba(74, 222, 128, 0.12);
+      }
+
+      .scoreCircle .number {
+        font-size: 43px;
+        font-weight: 900;
+      }
+
+      .scoreCircle .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .verdict {
+        font-size: 34px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .verdictText {
+        margin-top: 10px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .scoreBar {
+        height: 13px;
+        background: #25324a;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 18px;
+      }
+
+      .scoreBarFill {
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #4ade80, #6ea8fe);
+      }
+
+      /* ===============================
+   DASHBOARD GRID
+================================ */
+
+      .dashboardGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .cardTitle {
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 16px;
+      }
+
+      .chartBox {
+        min-height: 280px;
+      }
+
+      .barRow {
+        margin: 18px 0;
+      }
+
+      .barHeader {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 7px;
+      }
+
+      .barTrack {
+        height: 10px;
+        background: #25324a;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .barFill {
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #6ea8fe, #4ade80);
+      }
+
+      /* ===============================
+   CLAIM CARDS
+================================ */
+
+      .claim {
+        background: #0c1424;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 17px;
+        margin-top: 13px;
+      }
+
+      .claimHeader {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .claimScore {
+        font-size: 22px;
+        font-weight: 900;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #263552;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .evidence {
+        border-top: 1px solid #24314a;
+        padding: 12px 0 0;
+        margin-top: 12px;
+      }
+
+      .support {
+        color: var(--green);
+      }
+
+      .contradict {
+        color: var(--red);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      /* ===============================
+   TWO COLUMN CASE
+================================ */
+
+      .caseCard {
+        padding: 17px;
+        background: #0c1424;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+      }
+
+      .caseTitle {
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      /* ===============================
+   PROVENANCE
+================================ */
+
+      .timeline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .node {
+        padding: 12px 15px;
+        background: #0c1424;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .arrow {
+        color: var(--muted);
+      }
+
+      /* ===============================
+   LEDGER
+================================ */
+
+      .ledger {
+        background: #090f1d;
+        padding: 15px;
+        border-radius: 12px;
+        word-break: break-all;
+        color: #8fa4c9;
+      }
+
+      /* ===============================
+   MOBILE
+================================ */
+
+      @media (max-width: 850px) {
+        .dashboardGrid,
+        .scoreHero,
+        .row {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          display: block;
+        }
+
+        .status {
+          display: inline-block;
+          margin-top: 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- =========================
+     HEADER
+========================= -->
+
+      <div class="hero">
+        <div>
+          <h1>EvidenceLens</h1>
+
+          <div class="subtitle">
+            Multimodal Claim Verification & Provenance Intelligence
+          </div>
+        </div>
+
+        <div class="status" id="status">Checking API…</div>
       </div>
-      <div>
-        <label>Media Type</label>
-        <select id="type">
-          <option value="">Auto / text</option>
-          <option value="text">Text</option>
-          <option value="image">Image path</option>
-          <option value="audio">Audio path</option>
-          <option value="video">Video path</option>
+
+      <!-- =========================
+     INPUT SECTION
+========================= -->
+
+      <section class="panel">
+        <label>Claim / Post</label>
+
+        <textarea
+          id="claim"
+          placeholder="Example: This photo shows flooding in Chennai happening right now in August 2026."
+        ></textarea>
+
+        <div class="row">
+          <div>
+            <label>Caption / Claimed Context</label>
+
+            <input id="caption" placeholder="What does the post claim?" />
+          </div>
+
+          <div>
+            <label>Media Type</label>
+
+            <select id="type">
+              <option value="">Auto / text</option>
+
+              <option value="text">Text</option>
+
+              <option value="image">Image path</option>
+
+              <option value="audio">Audio path</option>
+
+              <option value="video">Video path</option>
+            </select>
+          </div>
+        </div>
+
+        <label>LLM</label>
+
+        <select id="llm">
+          <option value="true">Use Ollama when available</option>
+
+          <option value="false">Deterministic fallback</option>
         </select>
-      </div>
+
+        <div class="actions">
+          <button onclick="verifyClaim()">🔍 Analyze Evidence</button>
+
+          <button class="secondary" onclick="loadDemo()">Load Demo</button>
+        </div>
+      </section>
+
+      <!-- =========================
+     RESULTS
+========================= -->
+
+      <section class="panel hidden" id="results">
+        <!-- =========================
+     CREDIBILITY HERO
+========================= -->
+
+        <div class="scoreHero">
+          <div class="scoreCircle" id="scoreCircle">
+            <div class="number" id="scoreNumber">0%</div>
+
+            <div class="label">CREDIBILITY</div>
+          </div>
+
+          <div>
+            <div class="verdict" id="verdict"></div>
+
+            <div class="verdictText" id="confidence"></div>
+
+            <div class="scoreBar">
+              <div
+                class="scoreBarFill"
+                id="scoreBarFill"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <br />
+
+        <!-- =========================
+     TRUST DIMENSIONS
+========================= -->
+
+        <div class="dashboardGrid">
+          <div class="panel">
+            <div class="cardTitle">🧭 Credibility Breakdown</div>
+
+            <div id="trustBars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="cardTitle">📊 Claim Credibility</div>
+
+            <div id="claimBars"></div>
+          </div>
+        </div>
+
+        <!-- =========================
+     CLAIM VERDICTS
+========================= -->
+
+        <div class="panel">
+          <div class="cardTitle">🧩 Evidence Breakdown</div>
+
+          <div id="claims"></div>
+        </div>
+
+        <!-- =========================
+     STEELMAN
+========================= -->
+
+        <div class="panel">
+          <div class="cardTitle">⚔️ Adversarial Analysis</div>
+
+          <div class="row">
+            <div class="caseCard">
+              <div class="caseTitle support">✓ CASE FOR</div>
+
+              <p id="caseFor" class="muted"></p>
+            </div>
+
+            <div class="caseCard">
+              <div class="caseTitle contradict">⚠ CASE AGAINST</div>
+
+              <p id="caseAgainst" class="muted"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =========================
+     DRIFT
+========================= -->
+
+        <div class="panel">
+          <div class="cardTitle">🧠 Context Consistency</div>
+
+          <div id="drift"></div>
+        </div>
+
+        <!-- =========================
+     PROVENANCE
+========================= -->
+
+        <div class="panel">
+          <div class="cardTitle">🔗 Evidence Provenance</div>
+
+          <div id="provenance" class="timeline"></div>
+        </div>
+
+        <!-- =========================
+     LEDGER
+========================= -->
+
+        <div class="panel">
+          <div class="cardTitle">🔐 Evidence Ledger</div>
+
+          <div id="ledger" class="ledger"></div>
+        </div>
+      </section>
     </div>
-    <label>LLM</label>
-    <select id="llm"><option value="true">Use Ollama when available</option><option value="false">Deterministic fallback</option></select>
-    <div class="actions">
-      <button onclick="verifyClaim()">Verify Claim</button>
-      <button class="secondary" onclick="loadDemo()">Load Demo</button>
-    </div>
-  </section>
 
-  <section class="panel hidden" id="results">
-    <div id="verdict" class="verdict"></div>
-    <div id="confidence" class="confidence"></div>
+    <script>
+      const API = "http://localhost:8000";
 
-    <h3>Trust Dimensions</h3>
-    <div class="gauges" id="gauges"></div>
+      /* =====================================
+   HEALTH CHECK
+===================================== */
 
-    <h3>Claim Verdicts</h3>
-    <div id="claims"></div>
+      async function checkHealth() {
+        try {
+          await fetch(API + "/health");
 
-    <h3>Adversarial Steelman</h3>
-    <div class="row">
-      <div><b>Case FOR</b><p id="caseFor" class="muted"></p></div>
-      <div><b>Case AGAINST</b><p id="caseAgainst" class="muted"></p></div>
-    </div>
+          document.getElementById("status").textContent = "● API online";
+        } catch (e) {
+          document.getElementById("status").textContent = "● API offline";
+        }
+      }
 
-    <h3>Drift Analysis</h3>
-    <div id="drift"></div>
+      checkHealth();
 
-    <h3>Provenance</h3>
-    <div id="provenance"></div>
+      /* =====================================
+   DEMO
+===================================== */
 
-    <h3>Evidence Ledger</h3>
-    <pre id="ledger" class="muted"></pre>
-  </section>
-</div>
+      function loadDemo() {
+        document.getElementById("claim").value =
+          "This photo shows flooding in Chennai happening right now in August 2026.";
 
-<script>
-const API = "http://localhost:8000";
+        document.getElementById("caption").value =
+          "This photo shows flooding in Chennai happening right now in August 2026.";
 
-async function checkHealth(){
-  try{await fetch(API+"/health");document.getElementById("status").textContent="API online";}
-  catch(e){document.getElementById("status").textContent="API offline";}
-}
-checkHealth();
+        document.getElementById("type").value = "text";
+      }
 
-function loadDemo(){
-  document.getElementById("claim").value="This photo shows flooding in Chennai happening right now in August 2026.";
-  document.getElementById("caption").value="This photo shows flooding in Chennai happening right now in August 2026.";
-  document.getElementById("type").value="text";
-}
+      /* =====================================
+   ESCAPE HTML
+===================================== */
 
-function esc(x){return String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+      function esc(x) {
+        return String(x ?? "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[m],
+        );
+      }
 
-async function verifyClaim(){
-  const claim=document.getElementById("claim").value.trim();
-  if(!claim){alert("Enter a claim first.");return;}
-  const body={
-    raw_input:claim,
-    claimed_caption:document.getElementById("caption").value.trim(),
-    media_type:document.getElementById("type").value||null,
-    use_llm:document.getElementById("llm").value==="true"
-  };
-  const res=await fetch(API+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  const data=await res.json();
-  if(!res.ok){alert(data.detail||"Verification failed");return;}
+      /* =====================================
+   MAIN VERIFICATION
+===================================== */
 
-  document.getElementById("results").classList.remove("hidden");
-  document.getElementById("verdict").textContent=data.overall_verdict;
-  document.getElementById("confidence").textContent="Confidence: "+Math.round(data.overall_confidence*100)+"%";
+      async function verifyClaim() {
+        const claim = document.getElementById("claim").value.trim();
 
-  const t=data.trust_scores;
-  document.getElementById("gauges").innerHTML=[
-    ["Authenticity",t.authenticity],["Attribution",t.attribution],
-    ["Context fidelity",t.context_fidelity],["Corroboration",t.corroboration]
-  ].map(x=>`<div class="gauge">${x[0]}<b>${Math.round(x[1]*100)}%</b></div>`).join("");
+        if (!claim) {
+          alert("Enter a claim first.");
 
-  document.getElementById("claims").innerHTML=data.claims.map(c=>`
-    <div class="claim">
-      <b>${esc(c.claim_id)}</b><span class="pill">${esc(c.verdict)}</span>
-      <p>${esc(c.claim_text)}</p>
-      <div class="muted">Confidence: ${Math.round(c.confidence*100)}%</div>
-      <p>${esc(c.explanation)}</p>
-      ${[...c.supporting_evidence,...c.contradicting_evidence].map(e=>`
-        <div class="evidence"><b>${esc(e.source)}</b> — ${esc(e.stance)} — ${Math.round(e.similarity*100)}% similarity
-        <br><span class="muted">${esc(e.quote)}</span></div>`).join("")}
-    </div>`).join("");
+          return;
+        }
 
-  document.getElementById("caseFor").textContent=data.case_for;
-  document.getElementById("caseAgainst").textContent=data.case_against;
+        const body = {
+          raw_input: claim,
 
-  document.getElementById("drift").innerHTML=data.drift_scores.map(d=>
-    `<div class="evidence"><b>${esc(d.dimension)}</b>: ${Math.round(d.score*100)}% drift<br><span class="muted">${esc(d.explanation)}</span></div>`
-  ).join("");
+          claimed_caption: document.getElementById("caption").value.trim(),
 
-  document.getElementById("provenance").innerHTML=data.provenance_summary.map(n=>
-    `<div class="evidence"><b>${esc(n.node_id)}</b> — ${esc(n.platform)}<br>${esc(n.caption)}<br><span class="muted">${esc(n.first_seen||"")}</span></div>`
-  ).join("");
+          media_type: document.getElementById("type").value || null,
 
-  document.getElementById("ledger").textContent=data.evidence_ledger_hash||"No ledger hash";
-}
-</script>
-</body>
+          use_llm: document.getElementById("llm").value === "true",
+        };
+
+        try {
+          const res = await fetch(
+            API + "/verify",
+
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify(body),
+            },
+          );
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            alert(data.detail || "Verification failed");
+
+            return;
+          }
+
+          document.getElementById("results").classList.remove("hidden");
+
+          renderScore(data);
+
+          renderTrust(data);
+
+          renderClaims(data);
+
+          renderSteelman(data);
+
+          renderDrift(data);
+
+          renderProvenance(data);
+
+          renderLedger(data);
+        } catch (error) {
+          alert("Could not connect to EvidenceLens API.");
+
+          console.error(error);
+        }
+      }
+
+      /* =====================================
+   OVERALL SCORE
+===================================== */
+
+      function renderScore(data) {
+        const score = Math.round(
+          (data.credibility_score ?? data.overall_confidence ?? 0) * 100,
+        );
+
+        document.getElementById("scoreNumber").textContent = score + "%";
+
+        document.getElementById("scoreBarFill").style.width = score + "%";
+
+        document
+          .getElementById("scoreCircle")
+          .style.setProperty("--score", score * 3.6 + "deg");
+
+        document.getElementById("verdict").textContent = data.overall_verdict;
+
+        document.getElementById("confidence").textContent =
+          "Evidence confidence: " +
+          Math.round(data.overall_confidence * 100) +
+          "%";
+      }
+
+      /* =====================================
+   TRUST DIMENSIONS
+===================================== */
+
+      function renderTrust(data) {
+        const t = data.trust_scores;
+
+        const values = [
+          ["Authenticity", t.authenticity],
+
+          ["Attribution", t.attribution],
+
+          ["Context fidelity", t.context_fidelity],
+
+          ["Corroboration", t.corroboration],
+        ];
+
+        document.getElementById("trustBars").innerHTML = values
+          .map((x) => {
+            const score = Math.round(x[1] * 100);
+
+            return `
+
+                <div class="barRow">
+
+                    <div class="barHeader">
+
+                        <span>
+                            ${x[0]}
+                        </span>
+
+                        <b>
+                            ${score}%
+                        </b>
+
+                    </div>
+
+                    <div class="barTrack">
+
+                        <div
+                            class="barFill"
+                            style="width:${score}%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            `;
+          })
+          .join("");
+      }
+
+      /* =====================================
+   CLAIM CREDIBILITY
+===================================== */
+
+      function renderClaims(data) {
+        const claimData = data.claim_credibility || [];
+
+        document.getElementById("claimBars").innerHTML = claimData.length
+          ? claimData
+              .map((c) => {
+                const score = Math.round(c.credibility * 100);
+
+                return `
+
+                <div class="barRow">
+
+                    <div class="barHeader">
+
+                        <span>
+                            ${esc(
+                              c.claim.length > 45
+                                ? c.claim.substring(0, 45) + "..."
+                                : c.claim,
+                            )}
+                        </span>
+
+                        <b>
+                            ${score}%
+                        </b>
+
+                    </div>
+
+                    <div class="barTrack">
+
+                        <div
+                            class="barFill"
+                            style="width:${score}%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            `;
+              })
+              .join("")
+          : `
+
+            <div class="muted">
+                Claim-level credibility unavailable.
+            </div>
+
+        `;
+
+        document.getElementById("claims").innerHTML = data.claims
+          .map(
+            (c) => `
+
+            <div class="claim">
+
+                <div class="claimHeader">
+
+                    <div>
+
+                        <b>
+                            ${esc(c.claim_id)}
+                        </b>
+
+                        <span class="pill">
+                            ${esc(c.verdict)}
+                        </span>
+
+                    </div>
+
+                    <div class="claimScore">
+
+                        ${Math.round(c.confidence * 100)}%
+
+                    </div>
+
+                </div>
+
+
+                <p>
+                    ${esc(c.claim_text)}
+                </p>
+
+
+                <div class="muted">
+
+                    Confidence:
+                    ${Math.round(c.confidence * 100)}%
+
+                    &nbsp; | &nbsp;
+
+                    Support:
+                    ${Math.round(c.support_score * 100)}%
+
+                    &nbsp; | &nbsp;
+
+                    Contradiction:
+                    ${Math.round(c.contradiction_score * 100)}%
+
+                </div>
+
+
+                <p class="muted">
+
+                    ${esc(c.explanation)}
+
+                </p>
+
+
+                ${renderEvidence(c.supporting_evidence, "support")}
+
+
+                ${renderEvidence(c.contradicting_evidence, "contradict")}
+
+            </div>
+
+        `,
+          )
+          .join("");
+      }
+
+      /* =====================================
+   EVIDENCE
+===================================== */
+
+      function renderEvidence(items, type) {
+        return items
+          .map(
+            (e) => `
+
+        <div class="evidence">
+
+            <b class="${type}">
+
+                ${type === "support" ? "✓ SUPPORTING" : "⚠ CONTRADICTING"}
+
+            </b>
+
+            <br>
+
+            <b>
+                ${esc(e.source)}
+            </b>
+
+            — ${Math.round(e.similarity * 100)}% similarity
+
+            <br>
+
+            <span class="muted">
+
+                Reliability:
+                ${Math.round(e.reliability * 100)}%
+
+            </span>
+
+            <p class="muted">
+
+                "${esc(e.quote)}"
+
+            </p>
+
+        </div>
+
+    `,
+          )
+          .join("");
+      }
+
+      /* =====================================
+   STEELMAN
+===================================== */
+
+      function renderSteelman(data) {
+        document.getElementById("caseFor").textContent =
+          data.case_for || "No supporting case.";
+
+        document.getElementById("caseAgainst").textContent =
+          data.case_against || "No contradicting case.";
+      }
+
+      /* =====================================
+   DRIFT
+===================================== */
+
+      function renderDrift(data) {
+        document.getElementById("drift").innerHTML = data.drift_scores
+          .map((d) => {
+            const score = Math.round(d.score * 100);
+
+            const consistency = 100 - score;
+
+            return `
+
+                    <div class="barRow">
+
+                        <div class="barHeader">
+
+                            <span>
+                                ${esc(d.dimension)}
+                            </span>
+
+                            <b>
+                                ${consistency}%
+                                consistent
+                            </b>
+
+                        </div>
+
+                        <div class="barTrack">
+
+                            <div
+                                class="barFill"
+                                style="width:${consistency}%"
+                            ></div>
+
+                        </div>
+
+                        <div class="muted">
+
+                            ${esc(d.explanation)}
+
+                        </div>
+
+                    </div>
+
+                `;
+          })
+          .join("");
+      }
+
+      /* =====================================
+   PROVENANCE
+===================================== */
+
+      function renderProvenance(data) {
+        const nodes = data.provenance_summary || [];
+
+        document.getElementById("provenance").innerHTML = nodes
+          .map(
+            (n, i) => `
+
+                ${i > 0 ? '<div class="arrow">→</div>' : ""}
+
+                <div class="node">
+
+                    <b>
+                        ${esc(n.platform)}
+                    </b>
+
+                    <br>
+
+                    <span class="muted">
+                        ${esc(n.node_id)}
+                    </span>
+
+                </div>
+
+            `,
+          )
+          .join("");
+      }
+
+      /* =====================================
+   LEDGER
+===================================== */
+
+      function renderLedger(data) {
+        document.getElementById("ledger").textContent =
+          data.evidence_ledger_hash || "No ledger hash";
+      }
+    </script>
+  </body>
 </html>
