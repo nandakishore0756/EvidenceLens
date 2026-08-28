@@ -1,0 +1,42 @@
+[
+  {
+    "source": "Chennai Flood Archive",
+    "date": "2024-12-04",
+    "text": "A Chennai flood photograph circulated in December 2024 and was documented by local flood reports.",
+    "reliability": 0.92,
+    "stance": "supports",
+    "url": "https://example.org/chennai-flood-2024"
+  },
+  {
+    "source": "Regional Weather Desk",
+    "date": "2026-08-20",
+    "text": "Chennai received heavy rainfall in August 2026, with localized flooding reported in several areas.",
+    "reliability": 0.9,
+    "stance": "supports",
+    "url": "https://example.org/chennai-weather-2026"
+  },
+  {
+    "source": "Media Verification Note",
+    "date": "2026-08-21",
+    "text": "A widely shared flood image was found to be an old photograph rather than an image taken during the current event.",
+    "reliability": 0.94,
+    "stance": "contradicts",
+    "url": "https://example.org/image-verification"
+  },
+  {
+    "source": "Campus Research Digest",
+    "date": "2026-07-11",
+    "text": "Independent reporting confirmed that the research paper was published in July 2026.",
+    "reliability": 0.88,
+    "stance": "supports",
+    "url": "https://example.org/research-digest"
+  },
+  {
+    "source": "Fact Check Bulletin",
+    "date": "2026-07-15",
+    "text": "The viral statement was misleading because the study did not prove the claimed causal relationship.",
+    "reliability": 0.91,
+    "stance": "contradicts",
+    "url": "https://example.org/fact-check"
+  }
+]

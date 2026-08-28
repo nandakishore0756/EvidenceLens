@@ -1,0 +1,10 @@
+{
+  "demo-flood": [
+    {
+      "url": "https://example.org/archive/flood-2024",
+      "caption": "Flooding in Chennai documented in December 2024.",
+      "first_seen": "2024-12-04T10:00:00",
+      "platform": "archive"
+    }
+  ]
+}

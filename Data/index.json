@@ -1,0 +1,5 @@
+{
+  "description": "EvidenceLens local data index",
+  "evidence_corpus": "evidence_corpus.json",
+  "provenance": "provenance.json"
+}

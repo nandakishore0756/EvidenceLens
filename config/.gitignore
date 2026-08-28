@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+evidence_ledger.sqlite3
+.idea/
+.vscode/

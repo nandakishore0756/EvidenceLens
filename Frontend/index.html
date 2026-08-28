@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvidenceLens</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18223a;--text:#edf2ff;--muted:#9ba8c7;--accent:#6ea8fe;--green:#55d187;--red:#ff6b7a;--yellow:#f4c95d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#080d19,#111a2e);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.container{max-width:1200px;margin:auto;padding:32px 20px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:24px}
+h1{font-size:38px;margin:0}.subtitle{color:var(--muted);margin-top:8px}.status{padding:8px 12px;border:1px solid #2a3858;border-radius:999px;color:var(--muted)}
+.panel{background:rgba(18,26,45,.9);border:1px solid #273653;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 15px 50px rgba(0,0,0,.2)}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}textarea,input,select{width:100%;background:#0b1325;color:var(--text);border:1px solid #30405f;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:130px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}.actions{display:flex;gap:10px;margin-top:15px}
+button{border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#07101f;font-weight:700;cursor:pointer}button.secondary{background:#263552;color:var(--text)}
+.hidden{display:none}.verdict{font-size:30px;font-weight:800;text-transform:uppercase}.confidence{color:var(--muted);margin-top:5px}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.gauge{background:var(--panel2);padding:15px;border-radius:12px}.gauge b{font-size:24px;display:block;margin-top:5px}
+.claim{background:#0d1628;border:1px solid #293958;border-radius:12px;padding:15px;margin-top:12px}.pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#263552;font-size:12px;margin-left:8px}
+.evidence{padding:10px 0;border-top:1px solid #263552}.muted{color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word}
+@media(max-width:800px){.row,.gauges{grid-template-columns:1fr 1fr}.hero{display:block}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div>
+      <h1>EvidenceLens</h1>
+      <div class="subtitle">Multimodal Claim Verification &amp; Provenance Workbench</div>
+    </div>
+    <div class="status" id="status">Checking API…</div>
+  </div>
+
+  <section class="panel">
+    <label>Claim / Post</label>
+    <textarea id="claim" placeholder="Example: This photo shows flooding in Chennai happening right now in August 2026."></textarea>
+    <div class="row">
+      <div>
+        <label>Caption / Claimed Context</label>
+        <input id="caption" placeholder="What does the post claim?">
+      </div>
+      <div>
+        <label>Media Type</label>
+        <select id="type">
+          <option value="">Auto / text</option>
+          <option value="text">Text</option>
+          <option value="image">Image path</option>
+          <option value="audio">Audio path</option>
+          <option value="video">Video path</option>
+        </select>
+      </div>
+    </div>
+    <label>LLM</label>
+    <select id="llm"><option value="true">Use Ollama when available</option><option value="false">Deterministic fallback</option></select>
+    <div class="actions">
+      <button onclick="verifyClaim()">Verify Claim</button>
+      <button class="secondary" onclick="loadDemo()">Load Demo</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="results">
+    <div id="verdict" class="verdict"></div>
+    <div id="confidence" class="confidence"></div>
+
+    <h3>Trust Dimensions</h3>
+    <div class="gauges" id="gauges"></div>
+
+    <h3>Claim Verdicts</h3>
+    <div id="claims"></div>
+
+    <h3>Adversarial Steelman</h3>
+    <div class="row">
+      <div><b>Case FOR</b><p id="caseFor" class="muted"></p></div>
+      <div><b>Case AGAINST</b><p id="caseAgainst" class="muted"></p></div>
+    </div>
+
+    <h3>Drift Analysis</h3>
+    <div id="drift"></div>
+
+    <h3>Provenance</h3>
+    <div id="provenance"></div>
+
+    <h3>Evidence Ledger</h3>
+    <pre id="ledger" class="muted"></pre>
+  </section>
+</div>
+
+<script>
+const API = "http://localhost:8000";
+
+async function checkHealth(){
+  try{await fetch(API+"/health");document.getElementById("status").textContent="API online";}
+  catch(e){document.getElementById("status").textContent="API offline";}
+}
+checkHealth();
+
+function loadDemo(){
+  document.getElementById("claim").value="This photo shows flooding in Chennai happening right now in August 2026.";
+  document.getElementById("caption").value="This photo shows flooding in Chennai happening right now in August 2026.";
+  document.getElementById("type").value="text";
+}
+
+function esc(x){return String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+
+async function verifyClaim(){
+  const claim=document.getElementById("claim").value.trim();
+  if(!claim){alert("Enter a claim first.");return;}
+  const body={
+    raw_input:claim,
+    claimed_caption:document.getElementById("caption").value.trim(),
+    media_type:document.getElementById("type").value||null,
+    use_llm:document.getElementById("llm").value==="true"
+  };
+  const res=await fetch(API+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok){alert(data.detail||"Verification failed");return;}
+
+  document.getElementById("results").classList.remove("hidden");
+  document.getElementById("verdict").textContent=data.overall_verdict;
+  document.getElementById("confidence").textContent="Confidence: "+Math.round(data.overall_confidence*100)+"%";
+
+  const t=data.trust_scores;
+  document.getElementById("gauges").innerHTML=[
+    ["Authenticity",t.authenticity],["Attribution",t.attribution],
+    ["Context fidelity",t.context_fidelity],["Corroboration",t.corroboration]
+  ].map(x=>`<div class="gauge">${x[0]}<b>${Math.round(x[1]*100)}%</b></div>`).join("");
+
+  document.getElementById("claims").innerHTML=data.claims.map(c=>`
+    <div class="claim">
+      <b>${esc(c.claim_id)}</b><span class="pill">${esc(c.verdict)}</span>
+      <p>${esc(c.claim_text)}</p>
+      <div class="muted">Confidence: ${Math.round(c.confidence*100)}%</div>
+      <p>${esc(c.explanation)}</p>
+      ${[...c.supporting_evidence,...c.contradicting_evidence].map(e=>`
+        <div class="evidence"><b>${esc(e.source)}</b> — ${esc(e.stance)} — ${Math.round(e.similarity*100)}% similarity
+        <br><span class="muted">${esc(e.quote)}</span></div>`).join("")}
+    </div>`).join("");
+
+  document.getElementById("caseFor").textContent=data.case_for;
+  document.getElementById("caseAgainst").textContent=data.case_against;
+
+  document.getElementById("drift").innerHTML=data.drift_scores.map(d=>
+    `<div class="evidence"><b>${esc(d.dimension)}</b>: ${Math.round(d.score*100)}% drift<br><span class="muted">${esc(d.explanation)}</span></div>`
+  ).join("");
+
+  document.getElementById("provenance").innerHTML=data.provenance_summary.map(n=>
+    `<div class="evidence"><b>${esc(n.node_id)}</b> — ${esc(n.platform)}<br>${esc(n.caption)}<br><span class="muted">${esc(n.first_seen||"")}</span></div>`
+  ).join("");
+
+  document.getElementById("ledger").textContent=data.evidence_ledger_hash||"No ledger hash";
+}
+</script>
+</body>
+</html>
