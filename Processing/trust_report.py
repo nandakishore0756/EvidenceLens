@@ -69,6 +69,49 @@ def build_trust_report(
     fidelity = context_fidelity_score(drift)
     corroboration = corroboration_score(provenance)
 
+    credibility_score = (
+        (auth * 0.25) +
+        (attr * 0.20) +
+        (fidelity * 0.30) +
+        (corroboration * 0.25)
+    )
+
+    credibility_score = round(
+        max(0.0, min(1.0, credibility_score)),
+        3
+    )
+
+        # ---------------------------------------------------------
+    # NEW: Individual claim credibility
+    # ---------------------------------------------------------
+
+    claim_credibility = []
+
+    for c in claims:
+        support = max(0.0, min(1.0, c.support_score))
+        contradiction = max(0.0, min(1.0, c.contradiction_score))
+        confidence_value = max(0.0, min(1.0, c.confidence))
+
+        # Supporting evidence increases credibility.
+        # Contradicting evidence decreases it.
+        score = (
+            (support * 0.45) +
+            (confidence_value * 0.55) -
+            (contradiction * 0.30)
+        )
+
+        score = max(0.0, min(1.0, score))
+
+        claim_credibility.append({
+            "claim_id": c.claim_id,
+            "claim": c.claim_text,
+            "credibility": round(score, 3),
+            "support": round(support, 3),
+            "contradiction": round(contradiction, 3),
+            "confidence": round(confidence_value, 3),
+            "verdict": c.verdict.value,
+        })
+
     narrative = (
         f"Overall verdict: {overall.value}. "
         f"Confidence: {confidence:.2f}. "
@@ -77,33 +120,49 @@ def build_trust_report(
     )
 
     return TrustReport(
-        claim_id=claim_id,
-        overall_verdict=overall,
-        overall_confidence=confidence,
-        authenticity=auth,
-        attribution=attr,
-        context_fidelity=fidelity,
-        corroboration=corroboration,
-        claims=claims,
-        case_for=steelman.case_for,
-        case_against=steelman.case_against,
-        key_tensions=steelman.key_tensions,
-        drift_scores=[
-            {"dimension": s.dimension, "score": round(s.score, 3), "explanation": s.explanation}
-            for s in drift.scores
-        ],
-        provenance_summary=[
-            {
-                "node_id": n.node_id,
-                "platform": n.platform,
-                "caption": n.caption,
-                "first_seen": n.first_seen.isoformat() if n.first_seen else None,
-                "url": n.url,
-            }
-            for n in provenance.nodes
-        ],
-        earliest_known_node_id=provenance.earliest_node_id,
-        narrative=narrative,
-        evidence_ledger_hash=ledger_hash,
-        image_analysis=image,
-    )
+    claim_id=claim_id,
+    overall_verdict=overall,
+    overall_confidence=confidence,
+
+    # NEW
+    credibility_score=credibility_score,
+    claim_credibility=claim_credibility,
+
+    authenticity=auth,
+    attribution=attr,
+    context_fidelity=fidelity,
+    corroboration=corroboration,
+
+    claims=claims,
+    case_for=steelman.case_for,
+    case_against=steelman.case_against,
+    key_tensions=steelman.key_tensions,
+
+    drift_scores=[
+        {
+            "dimension": s.dimension,
+            "score": round(s.score, 3),
+            "explanation": s.explanation
+        }
+        for s in drift.scores
+    ],
+
+    provenance_summary=[
+        {
+            "node_id": n.node_id,
+            "platform": n.platform,
+            "caption": n.caption,
+            "first_seen": (
+                n.first_seen.isoformat()
+                if n.first_seen else None
+            ),
+            "url": n.url,
+        }
+        for n in provenance.nodes
+    ],
+
+    earliest_known_node_id=provenance.earliest_node_id,
+    narrative=narrative,
+    evidence_ledger_hash=ledger_hash,
+    image_analysis=image,
+)

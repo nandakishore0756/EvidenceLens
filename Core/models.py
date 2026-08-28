@@ -128,10 +128,29 @@ class TrustReport:
     claim_id: str
     overall_verdict: Verdict
     overall_confidence: float
+
+    # Trust dimensions
     authenticity: float
     attribution: float
     context_fidelity: float
     corroboration: float
+
+    # NEW: overall credibility score
+    credibility_score: float = 0.0
+
+    # NEW: credibility of individual claims
+    claim_credibility: list[dict] = field(default_factory=list)
+
+    claims: list[ClaimVerification] = field(default_factory=list)
+    case_for: str = ""
+    case_against: str = ""
+    key_tensions: list[str] = field(default_factory=list)
+    drift_scores: list[dict] = field(default_factory=list)
+    provenance_summary: list[dict] = field(default_factory=list)
+    earliest_known_node_id: Optional[str] = None
+    narrative: str = ""
+    evidence_ledger_hash: Optional[str] = None
+    image_analysis: Optional[ImageAnalysis] = None
     claims: list[ClaimVerification] = field(default_factory=list)
     case_for: str = ""
     case_against: str = ""
@@ -159,6 +178,10 @@ class TrustReport:
             "claim_id": self.claim_id,
             "overall_verdict": self.overall_verdict.value,
             "overall_confidence": round(self.overall_confidence, 3),
+
+            # NEW credibility information
+            "credibility_score": round(self.credibility_score, 3),
+
             "trust_scores": {
                 "authenticity": round(self.authenticity, 3),
                 "attribution": round(self.attribution, 3),
@@ -179,6 +202,7 @@ class TrustReport:
                 }
                 for c in self.claims
             ],
+            "claim_credibility": self.claim_credibility,
             "case_for": self.case_for,
             "case_against": self.case_against,
             "key_tensions": self.key_tensions,
